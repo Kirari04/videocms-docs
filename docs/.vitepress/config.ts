@@ -57,13 +57,7 @@ export default withMermaid(defineConfig({
           { text: 'Security', link: '/operations/security' },
           { text: 'Backup & Restore', link: '/operations/backup-restore' },
           { text: 'Webhooks', link: '/operations/webhooks' },
-          {
-            text: 'Upgrade Guide',
-            link: '/operations/upgrade',
-            items: [
-              { text: 'v0.0.9 to v0.1.0', link: '/operations/migration-alpha-beta' }
-            ]
-          },
+          { text: 'Upgrade Guide', link: '/operations/upgrade' },
           { text: 'Troubleshooting', link: '/operations/troubleshooting' },
         ]
       },

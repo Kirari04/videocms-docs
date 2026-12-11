@@ -88,7 +88,7 @@ No user-facing changes are currently documented after v0.1.12.
 - Stopped persisting packaged frontend assets in `/app/public`, preventing stale frontend files from surviving image upgrades.
 - Updated Go, frontend, and AWS SDK dependencies.
 
-The database and local-media upgrade is automatic. Configure `StorageEncryptionKey` only when using remote mounts, preserve that key in backups, and ensure `StorageScratchDir` has enough temporary capacity for remote processing. See the [Upgrade Guide](/operations/upgrade) for the release checklist.
+The database and local-media upgrade is automatic. Configure `StorageEncryptionKey` only when using remote mounts, preserve that key in backups, and ensure `StorageScratchDir` has enough temporary capacity for remote processing. See the [archived v0.1.12 upgrade checklist](/operations/upgrade#upgrading-from-v0-1-11-to-v0-1-12).
 
 ### v0.1.11 — 2026-07-30
 

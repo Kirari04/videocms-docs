@@ -12,6 +12,10 @@ Each file plays from exactly one active mount. Storage migrations can retain a t
 
 ## Upgrade an existing installation
 
+::: warning Deprecated
+This section describes the storage migration introduced in v0.1.12. See the [archived v0.1.12 upgrade checklist](./upgrade.md#upgrading-from-v0-1-11-to-v0-1-12) for that release.
+:::
+
 No manual database or media migration is required. On startup, VideoCMS automatically:
 
 - creates the storage mount and pool tables;
