@@ -18,8 +18,6 @@ Everything you need to get your instance up and running.
 
 - **[Getting Started](./getting-started.md)**
   Install VideoCMS in under 5 minutes using Docker Compose.
-- **[v0.0.9 to v0.1.0 Migration](../operations/migration-alpha-beta.md)** 
-  Moving from the old multi-container Alpha setup to the unified Beta service.
 - **[Upgrade Guide](../operations/upgrade.md)**
   How to keep your instance up to date with the latest Beta releases.
 - **[Configuration Reference](../reference/configuration.md)**

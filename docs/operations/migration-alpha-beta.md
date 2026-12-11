@@ -1,12 +1,16 @@
 ---
 lang: en-US
 title: v0.0.9 to v0.1.0 Migration
-description: Detailed steps for transitioning from VideoCMS v0.0.9 (Alpha) to v0.1.0 (Beta).
+description: Archived migration instructions for VideoCMS v0.0.9 to v0.1.0.
 ---
 
 # v0.0.9 to v0.1.0 Migration
 
-VideoCMS has officially transitioned to its **Beta** phase with the release of **v0.1.0**. This update introduces a significant architectural simplification: the separate frontend container (`panel`) has been merged into the main backend container (`api`), which is now unified as `videocms`.
+::: warning Deprecated
+These instructions describe the historical migration from v0.0.9 to v0.1.0. The Docker `:beta` tag now tracks newer releases. For current releases, see the [Upgrade Guide](./upgrade.md).
+:::
+
+VideoCMS v0.1.0 combined the separate frontend (`panel`) and backend (`api`) containers into one `videocms` service.
 
 ## Major Changes
 
