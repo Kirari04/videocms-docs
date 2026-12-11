@@ -8,10 +8,6 @@ description: How to safely upgrade VideoCMS to the latest version.
 
 VideoCMS is designed to be easily upgradable using Docker. We currently recommend tracking the `:beta` tag for the latest features and fixes.
 
-## Migrating from v0.0.9
-
-If you are still running v0.0.9 (Alpha), which used separate `api` and `panel` containers, please follow our [v0.0.9 to v0.1.0 Migration Guide](./migration-alpha-beta.md) before proceeding with standard upgrades.
-
 ## Upgrading from v0.1.11 to v0.1.12
 
 v0.1.12 introduces provider-neutral storage, S3-compatible and SFTP mounts, upload pools, resumable storage migrations, optional read-through caches, and the unified background-job runtime. The database upgrade is automatic and existing local media stays in place.
@@ -76,3 +72,9 @@ The storage-pools release is also automatic. On first start, VideoCMS creates th
 The only operator setup is for optional remote storage: configure `StorageEncryptionKey` before saving an S3-compatible or SFTP mount. Instances that continue using only local storage need no new environment variable. See [Storage Pools](./storage.md) for setup and migration details.
 
 If a major breaking change ever requires manual intervention, it will be prominently listed in the [Changelog](../development/changelog.md).
+
+## Legacy migration from v0.0.9
+
+::: warning Deprecated
+The [archived v0.0.9 to v0.1.0 migration guide](./migration-alpha-beta.md) describes the transition from separate `api` and `panel` containers to one VideoCMS service. For current releases, follow the [standard upgrade process](#standard-upgrade-process).
+:::
