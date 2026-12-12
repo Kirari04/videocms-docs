@@ -132,6 +132,10 @@ Job history is retained for 30 days. Successful API-audit background jobs are re
 
 ## Upgrade from an older release
 
+::: warning Deprecated
+This section describes the migration introduced in v0.1.12. See the [archived v0.1.12 upgrade checklist](./upgrade.md#upgrading-from-v0-1-11-to-v0-1-12).
+:::
+
 Before upgrading to a release that introduces the unified background-job system:
 
 1. stop the old VideoCMS process;

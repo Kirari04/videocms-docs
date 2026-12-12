@@ -29,13 +29,15 @@ On the configuration page, you will find settings to enable/disable each HLS str
 
 | Resolution | Enable Setting (Checkbox) | Bitrate Setting (Text Input) | Default Bitrate |
 | :--------- | :------------------------ | :--------------------------- | :-------------- |
-| **240p** | `Encode HLS 240p` | `HLS 240p Video Bitrate` | `400k` |
-| **360p** | `Encode HLS 360p` | `HLS 360p Video Bitrate` | `800k` |
-| **480p** | `Encode HLS 480p` | `HLS 480p Video Bitrate` | `1200k` |
-| **720p** | `Encode HLS 720p` | `HLS 720p Video Bitrate` | `2500k` |
-| **1080p** | `Encode HLS 1080p` | `HLS 1080p Video Bitrate`| `4500k` |
-| **1440p** | `Encode HLS 1440p` | `HLS 1440p Video Bitrate`| `8000k` |
-| **2160p** | `Encode HLS 2160p` | `HLS 2160p Video Bitrate`| `12000k` |
+| **240p** | `Encode HLS 240p` | `HLS 240p Video Bitrate` | `600k` |
+| **360p** | `Encode HLS 360p` | `HLS 360p Video Bitrate` | `1200k` |
+| **480p** | `Encode HLS 480p` | `HLS 480p Video Bitrate` | `2500k` |
+| **720p** | `Encode HLS 720p` | `HLS 720p Video Bitrate` | `4500k` |
+| **1080p** | `Encode HLS 1080p` | `HLS 1080p Video Bitrate`| `8000k` |
+| **1440p** | `Encode HLS 1440p` | `HLS 1440p Video Bitrate`| `15000k` |
+| **2160p** | `Encode HLS 2160p` | `HLS 2160p Video Bitrate`| `25000k` |
+
+New installations enable 240p through 1080p. The 1440p and 2160p presets are disabled by default. Each preset starts with CRF 23.
 
 ## Use Case Scenarios
 

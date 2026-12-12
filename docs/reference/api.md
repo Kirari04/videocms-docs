@@ -6,7 +6,7 @@ description: API Endpoints for VideoCMS
 
 # API Reference
 
-This document lists the available API endpoints for VideoCMS.
+This reference covers the HTTP API shipped with VideoCMS v0.1.15. Examples use paths relative to the VideoCMS site URL. Dashboard and management endpoints are grouped under `/api`; player and media endpoints have separate paths.
 
 ## Authentication Methods
 
@@ -34,6 +34,11 @@ These routes are primarily used by the video player and public interfaces.
 ### Player & Streaming
 
 - `GET /v/:UUID`: Player page for a video.
+- `GET /v/:UUID/download`: Download selection page for a video.
+- `GET /v/:UUID/status`: Check the playback and encoding status of a public video.
+
+The following paths are relative to `FolderVideoQualitysPub`, which defaults to `/videos/qualitys`.
+
 - `GET /:UUID/stream/muted/master.m3u8`: Get muted master playlist.
 - `GET /:UUID/stream/multi/master.m3u8`: Get multi-quality master playlist.
 - `GET /:UUID/image/thumb/:FILE`: Get the current link's custom poster or generated fallback thumbnail.
@@ -42,6 +47,7 @@ These routes are primarily used by the video player and public interfaces.
 - `GET /:UUID/:QUALITY/:STREAM/stream/video.mp4`: Stream video file directly.
 - `GET /:UUID/:QUALITY/:FILE`: Get video segment/file.
 - `GET /:UUID/:AUDIOUUID/audio/:FILE`: Get audio segment/file.
+- `POST /:UUID/webhooks/:HOOKID`: Dispatch a player webhook through VideoCMS. The JSON body contains `position` in seconds and a string `value`. See [Player Webhooks](../operations/webhooks.md).
 
 Except for thumbnails, media routes require the `vc_media` HttpOnly cookie that is set by visiting the player page at `/v/:UUID`. Stream tokens are no longer passed in query strings.
 
@@ -73,6 +79,7 @@ Base URL: `/api/auth`
 - `POST /login`: Login to the system.
 - `GET /check`: Check current authentication status.
 - `GET /refresh`: Refresh authentication token.
+- `POST /logout`: Revoke the supplied Bearer session token and its refreshed tokens. Returns `204`. Other sessions and API keys remain valid.
 
 ## Public API
 
@@ -82,6 +89,23 @@ Base URL: `/api`
 - `GET /file/example`: Get an example file.
 - `GET /p/pages`: List published static pages.
 - `GET /p/page`: Get sanitized rendered content for a published static page. Hidden pages return `404`.
+
+### Public folder shares
+
+- `GET /shares/:token`: Get permissions and contents for a share. For readable shares, pass `FolderID` to browse a subfolder. A protected share reports `Locked` until the visitor unlocks it.
+- `POST /shares/:token/unlock`: Submit the password as a form field named `password` and complete CAPTCHA if required. Returns `204` and sets an HttpOnly share cookie.
+- `POST /shares/:token/uploads/:upload_id/finalize`: Queue import of a completed guest tus upload. Returns `202`.
+- `GET /shares/:token/uploads/:upload_id`: Get guest upload processing status and, when permitted, the resulting public video link.
+
+Guest tus requests use the regular `/api/uploads` endpoint with the `X-Folder-Share` header set to the share token and the share cookie when required. Provide `filename` and `parent_folder_id` metadata for the upload destination. The public share page is at `/s/:token`.
+
+### Shared player
+
+These routes are relative to the site URL. They require a readable share and a video within its folder tree.
+
+- `GET /share-videos/:token/:UUID`: Open the shared player.
+- `GET /share-videos/:token/:UUID/download`: Open the shared download selection page.
+- `GET /share-videos/:token/:UUID/status`: Check the shared video's status.
 
 ## Private API (Authenticated)
 
@@ -114,9 +138,9 @@ Base URL: `/api/v2`. These routes are owner-scoped and return only work visible 
 - `POST /jobs/:id/pause`: Pause a job that supports durable checkpoints.
 - `POST /jobs/:id/resume`: Resume a paused job.
 
-The v2 submission routes return `202 Accepted` with a `Location` header pointing to the job resource:
+Submission routes return `202 Accepted` with a `Location` header pointing to the job resource. Listing and clearing remote-download records use their own responses.
 
-- `POST /uploads/simple`: Upload and enqueue import of one file.
+- `POST /uploads/simple`: Upload and enqueue import of one file. Send multipart fields `file`, `Name`, and optional `ParentFolderID`. The request is subject to `MaxPostSize`, the file limit, and any proxy limit.
 - `POST /uploads/:upload_id/finalize`: Finalize a completed tus upload as a durable import job.
 - `POST /remote-downloads`: Enqueue one or more remote downloads.
 - `GET /remote-downloads`: List the authenticated user's remote-download records.
@@ -127,13 +151,23 @@ The v2 submission routes return `202 Accepted` with a `Location` header pointing
 - `DELETE /file` and `DELETE /files`: Enqueue single or bulk file deletion.
 - `DELETE /folder` and `DELETE /folders`: Enqueue single or bulk folder deletion.
 
-Follow the returned job resource rather than polling legacy operation-specific state.
+### Folder share management
+
+- `GET /folder-shares`: List the caller's shares for the specified `FolderID` query parameter.
+- `POST /folder-shares`: Create a share for an owned folder. Returns `201` with the share URL.
+- `PUT /folder-shares/:id`: Update a share's permissions, limits, or protection. Keep its original `FolderID`.
+- `DELETE /folder-shares/:id`: Revoke the share link. Returns `204`.
+
+Create and update requests accept `FolderID`, `Name`, `AllowRead`, `AllowUpload`, `MaxVideoSize`, `MaxFolderSize`, `ReturnUploadLink`, `RequireCaptcha`, `Password`, and `ExpiresAt`. Size limits use bytes. At least one of `AllowRead` and `AllowUpload` must be enabled. For updates, omit `Password` to retain protection or send an empty string to remove it.
+
+For a queued operation, follow the returned job resource to track progress.
 
 ### Folders
 
 - `GET /folders`: List folders.
 - `POST /folder`: Create a new folder.
 - `PUT /folder`: Update a folder.
+- `PUT /move`: Move files and folders atomically. Send `ParentFolderID`, `FolderIDs`, and `LinkIDs`.
 - `DELETE /folder`: Delete a folder.
 - `DELETE /folders`: Bulk delete folders.
 
@@ -158,7 +192,7 @@ Follow the returned job resource rather than polling legacy operation-specific s
 
 ### Uploads (tus)
 
-VideoCMS embeds a tus resumable upload endpoint. All tus requests except `OPTIONS` require the normal `Authorization: Bearer <token>` header.
+VideoCMS embeds a tus resumable upload endpoint. Account tus requests use the `Authorization: Bearer <token>` header, except for `OPTIONS`. Guest uploads use share credentials as described in [Public folder shares](#public-folder-shares).
 
 - `OPTIONS /uploads`: Discover tus protocol support.
 - `POST /uploads`: Create a tus upload. Metadata should include `filename`; dashboard uploads also send `client_upload_uuid` and optional `parent_folder_id`.
@@ -186,8 +220,7 @@ Statuses: `pending`, `downloading`, `importing`, `completed`, `failed`, `canceli
 
 ### Account Stats
 
-- `GET /account`: Get account details.
-- `GET /account/settings`: Get user settings.
+- `GET /account`: Get account details, including user preferences in the `Settings` field.
 - `PUT /account/settings`: Update user settings.
 - `GET /account/traffic`: Get combined delivery traffic plus `PlayerTraffic` and `DownloadTraffic` source series.
 - `GET /account/traffic/top`: Get top traffic statistics.
@@ -223,6 +256,9 @@ Base URL: `/api`
 - `GET /stats/encoding`: Get global encoding stats.
 - `GET /stats/encoding/top`: Get global top encoding stats.
 - `GET /stats/storage/top`: Get global top storage stats.
+- `GET /stats/remote-download`: Get global remote-download traffic stats.
+- `GET /stats/remote-download/duration`: Get global remote-download duration stats.
+- `GET /stats/remote-download/top`: Get global top remote-download stats.
 
 ### Background Operations (v2)
 
@@ -288,8 +324,10 @@ Base URL: `/api/v2/admin/storage/migrations`.
 
 ### Settings & Pages
 
-- `GET /settings`: Get system settings.
-- `PUT /settings`: Update system settings.
+- `GET /settings`: Get system settings with signing keys omitted and CAPTCHA private keys redacted. The `Captcha_*_PrivateKeyConfigured` flags identify saved keys.
+- `PUT /settings`: Update system settings. Blank or omitted CAPTCHA private keys preserve saved values.
+- `POST /settings/rotate-signing-keys`: Rotate both server-generated signing keys with `{ "confirm": true }`. Returns `204` and invalidates active session and media tokens.
+- `POST /settings/test-pgs-server`: Check connectivity to the PGS plugin. Send `{ "url": "http://pgsplugin:5000" }`.
 - `GET /pages`: List all static pages, including hidden pages.
 - `GET /page/:id`: Get a static page for editing.
 - `POST /page`: Create a Markdown or HTML static page.
@@ -303,5 +341,4 @@ Base URL: `/api/v2/admin/storage/migrations`.
 
 ### Other
 
-- `GET /move`: Move items (Controller: `MoveItemsController`).
 - `GET /versioncheck`: Check for updates.

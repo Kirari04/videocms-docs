@@ -6,7 +6,7 @@ description: How VideoCMS coordinates HTTP delivery, durable background work, an
 
 # Architecture
 
-VideoCMS v0.1.12 uses a unified Go service for the API, media delivery, and packaged frontend. SQLite stores application state and the durable work queue, while a provider-neutral storage layer keeps media on local disk, S3-compatible storage, or SFTP.
+VideoCMS uses a unified Go service for the API, media delivery, and packaged frontend. SQLite stores application state and the durable work queue, while a provider-neutral storage layer keeps media on local disk, S3-compatible storage, or SFTP.
 
 ## High-Level Overview
 
@@ -30,7 +30,7 @@ graph TD
 
 ## Service Components
 
-- **HTTP service:** serves the frontend, REST API, player pages, authorized media, resumable uploads, and prepared downloads.
+- **HTTP service:** serves the frontend, [HTTP API](./api.md), player pages, authorized media, resumable uploads, and prepared downloads.
 - **SQLite database:** stores users, media metadata, settings, storage topology, delivery statistics, and durable job state.
 - **Background runtime:** coordinates task attempts, retries, cancellation, pause checkpoints, queue capacity, schedules, and crash recovery.
 - **Storage service:** resolves every file to its authoritative mount and validated object key, then provides range reads, atomic writes, walking, and deletion through a common interface.

@@ -6,27 +6,7 @@ description: How to safely upgrade VideoCMS to the latest version.
 
 # Upgrade Guide
 
-VideoCMS is designed to be easily upgradable using Docker. We currently recommend tracking the `:beta` tag for the latest features and fixes.
-
-## Upgrading from v0.1.11 to v0.1.12
-
-v0.1.12 introduces provider-neutral storage, S3-compatible and SFTP mounts, upload pools, resumable storage migrations, optional read-through caches, and the unified background-job runtime. The database upgrade is automatic and existing local media stays in place.
-
-Before upgrading:
-
-1. Stop VideoCMS and back up the database, local media, deployment files, and any configured remote media. See [Backup & Restore](./backup-restore.md).
-2. If remote storage is already configured in a pre-release installation, preserve `StorageEncryptionKey` with the backup. The database cannot decrypt saved mount credentials without the same key.
-3. Confirm that `StorageScratchDir` has enough temporary space for the largest source or rendition that FFmpeg may materialize from remote storage. Its default is `./videos/scratch` inside the existing videos volume.
-4. Remove any explicit Docker volume mapping for `/app/public`. Packaged frontend assets belong to the image and persisting that directory can serve files from an older release after an upgrade.
-
-On the first start, run only one VideoCMS instance until startup completes. VideoCMS creates and backfills the storage and background-job tables, registers the existing media directory as the built-in `local` mount, creates the local default pool, and imports active or recent legacy work into the durable job history. The migration can resume safely if startup is interrupted.
-
-After startup:
-
-- open **Administration → Background jobs** and confirm that the runtime and queues are healthy;
-- open **Administration → Storage** and confirm that the built-in local mount and pool are healthy;
-- play an existing video and verify a representative upload or encode before adding remote storage; and
-- configure `StorageEncryptionKey` before saving the first S3-compatible or SFTP mount. Local-only installations do not need this variable.
+To upgrade a Docker installation, pull the image for your chosen release and restart the service. Check the [latest release](https://github.com/Kirari04/videocms/releases/latest) before upgrading.
 
 ## Standard Upgrade Process
 
@@ -52,7 +32,7 @@ docker compose pull
 docker compose up -d
 ```
 
-> **Note:** `docker compose up -d` will automatically recreate the container only if a new image was pulled.
+Docker Compose starts the service and recreates its container when the image or service configuration changes.
 
 ## Database Migrations
 
@@ -67,13 +47,39 @@ The old synchronous `/:UUID/:QUALITY/download/:FILE` attachment endpoint has bee
 
 ### Storage mounts and pools
 
-The storage-pools release is also automatic. On first start, VideoCMS creates the new storage tables, registers the existing media directory as the built-in `local` mount, creates a local upload pool, and assigns legacy file records to local storage. Existing media stays in place and does not need to be moved or re-uploaded.
+The v0.1.12 storage schema upgrade runs automatically. On first start, VideoCMS creates the new storage tables, registers the existing media directory as the built-in `local` mount, creates a local upload pool, and assigns legacy file records to local storage. Existing media stays in place and does not need to be moved or re-uploaded.
 
 The only operator setup is for optional remote storage: configure `StorageEncryptionKey` before saving an S3-compatible or SFTP mount. Instances that continue using only local storage need no new environment variable. See [Storage Pools](./storage.md) for setup and migration details.
 
-If a major breaking change ever requires manual intervention, it will be prominently listed in the [Changelog](../development/changelog.md).
+Check the [Changelog](../development/changelog.md) for release-specific upgrade notes. Upgrading from versions with known legacy default signing keys generates replacement keys and ends affected sessions.
 
-## Legacy migration from v0.0.9
+## Legacy v0.1.x migrations
+
+::: warning Deprecated
+These sections describe older releases. For current releases, follow the [standard upgrade process](#standard-upgrade-process).
+:::
+
+### Upgrading from v0.1.11 to v0.1.12
+
+v0.1.12 introduces provider-neutral storage, S3-compatible and SFTP mounts, upload pools, resumable storage migrations, optional read-through caches, and the unified background-job runtime. The database upgrade is automatic and existing local media stays in place.
+
+Before upgrading:
+
+1. Stop VideoCMS and back up the database, local media, deployment files, and any configured remote media. See [Backup & Restore](./backup-restore.md).
+2. If remote storage is already configured in a pre-release installation, preserve `StorageEncryptionKey` with the backup. The database cannot decrypt saved mount credentials without the same key.
+3. Confirm that `StorageScratchDir` has enough temporary space for the largest source or rendition that FFmpeg may materialize from remote storage. Its default is `./videos/scratch` inside the existing videos volume.
+4. Remove any explicit Docker volume mapping for `/app/public`. Packaged frontend assets belong to the image and persisting that directory can serve files from an older release after an upgrade.
+
+On the first start, run only one VideoCMS instance until startup completes. VideoCMS creates and backfills the storage and background-job tables, registers the existing media directory as the built-in `local` mount, creates the local default pool, and imports active or recent legacy work into the durable job history. The migration can resume safely if startup is interrupted.
+
+After startup:
+
+- open **Administration → Background jobs** and confirm that the runtime and queues are healthy;
+- open **Administration → Storage** and confirm that the built-in local mount and pool are healthy;
+- play an existing video and verify a representative upload or encode before adding remote storage; and
+- configure `StorageEncryptionKey` before saving the first S3-compatible or SFTP mount. Local-only installations do not need this variable.
+
+### Migrating from v0.0.9
 
 ::: warning Deprecated
 The [archived v0.0.9 to v0.1.0 migration guide](./migration-alpha-beta.md) describes the transition from separate `api` and `panel` containers to one VideoCMS service. For current releases, follow the [standard upgrade process](#standard-upgrade-process).

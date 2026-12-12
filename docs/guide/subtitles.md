@@ -32,7 +32,7 @@ To display these on the web, VideoCMS must extract these images and convert them
 
 ### Step 1: Add the PGS Plugin Service
 
-Add the `pgsplugin` service to your `docker-compose.yaml` file. This service handles the heavy lifting of image-to-text conversion.
+Add `pgsplugin` under the same `services` block as `videocms` in your Compose file. Both services use the default Compose network in the [Getting Started setup](./getting-started.md). If you use a custom network, attach both services to it.
 
 ```yaml
 services:
@@ -41,8 +41,6 @@ services:
   pgsplugin:
     image: kirari04/videocms:plugin-pgs
     restart: unless-stopped
-    networks:
-      - videocmsnet
 ```
 
 ### Step 2: Restart Services
@@ -60,7 +58,7 @@ Once the plugin is running, you must enable it in your VideoCMS configuration:
 1.  Navigate to **Settings** (`/my/config`) in your dashboard.
 2.  Find the **Plugin Settings** section.
 3.  Enable **Plugin PGS Server**.
-4.  Set the **Plugin PGS Server Address** to: `http://pgsplugin:5000`
+4.  Set the plugin URL to `http://pgsplugin:5000`, test the connection, and save.
 
 ::: warning Experimental Feature
 The PGS conversion process is resource-intensive and uses OCR. While it enables support for Blu-ray subtitles, the resulting text may occasionally contain minor formatting or recognition errors.

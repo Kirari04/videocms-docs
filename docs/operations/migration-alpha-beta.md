@@ -74,6 +74,4 @@ Once the system is running, log in to your dashboard and navigate to the **Confi
 ## Troubleshooting
 
 *   **Port Conflicts:** Ensure no other service is using port `3000`.
-*   **Reverse Proxy:** If you use Caddy or Nginx, update your proxy rules to point all traffic (API and UI) to the single `videocms` container on port `3000`. Updated Reverse Proxy examples can be found in the Production guide:
-    *   [Caddyfile Configuration](./production.md#caddyfile)
-    *   [Nginx Configuration](./production.md#option-2-nginx)
+*   **Reverse Proxy:** If you use Caddy or Nginx, direct traffic to the single `videocms` container on port `3000`. See the [Caddy and Nginx examples](./production.md#reverse-proxy-options).

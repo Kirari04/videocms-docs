@@ -30,7 +30,7 @@ You need to tell VideoCMS to trust the headers sent by Cloudflare so that it cor
 
 1.  Navigate to your VideoCMS config page (`/my/config`).
 2.  Enable **Cloudflare Enabled**: Set to `true`.
-3.  **Trusted Proxies**: If necessary, you can specify Cloudflare's IP ranges, but enabling the specific Cloudflare setting usually handles the standard headers.
+3.  If another reverse proxy sits between Cloudflare and VideoCMS, configure the proxy CIDRs VideoCMS actually sees in **Trusted Proxies**. See [Post-Installation Security](./security.md#trusted-reverse-proxies).
 
 ## 4. Increase Upload Limits
 
@@ -41,10 +41,12 @@ VideoCMS uses embedded tus resumable uploads for dashboard uploads.
 1. **Max Upload Chunk Size**: Set `MaxUploadChunkSize` to something smaller than 100MB (e.g., `50000000` for 50MB) in your VideoCMS config.
 2. This ensures that large video files are sent in request bodies that Cloudflare accepts while still resuming interrupted uploads.
 
-### Direct API Upload (/api/file/upload)
-If you use the direct single-file upload route (`/api/file/upload`), you **MUST** be aware of Cloudflare's limits:
-- **Free Plan**: 100MB max per request.
-- **Pro/Business Plan**: Up to 500MB max.
-- **Enterprise Plan**: Custom limits.
+### Direct API uploads
+Both `/api/v2/uploads/simple` and `/api/file/upload` send the full file in a single request. Cloudflare applies these limits:
+- **Free and Pro**: 100 MB per request.
+- **Business**: 200 MB per request.
+- **Enterprise**: Up to 5 GB in self-service settings. Contact Cloudflare for higher limits.
 
-If your files exceed 100MB and you are on the Free plan, the direct upload via `/api/file/upload` will return a `413 Request Entity Too Large` error from Cloudflare. In this case, either use the tus upload API or bypass the proxy for a dedicated upload subdomain (e.g., `uploads.example.com` with Gray Cloud/No Proxy).
+A zone can set a lower limit. See [Cloudflare upload limits](https://developers.cloudflare.com/network/maximum-upload-size/).
+
+If your files exceed 100MB and you are on the Free plan, Cloudflare rejects an oversized direct upload with `413`. In this case, either use the tus upload API or bypass the proxy for a dedicated upload subdomain (e.g., `uploads.example.com` with Gray Cloud/No Proxy).

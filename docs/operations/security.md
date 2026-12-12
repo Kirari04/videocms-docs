@@ -18,23 +18,23 @@ The default admin account is created with known credentials.
 3.  Change the password for the `admin` user immediately.
 4.  Alternatively, create a new admin user with a secure password and delete the default `admin` user.
 
-## 2. Update Secret Keys
+## Signing keys and sessions
 
-The application uses JWT tokens for session management and media playback cookies. You **must** change the secret keys to prevent attackers from forging sessions or media access.
+VideoCMS generates separate signing keys for account sessions and playback cookies. Startup replaces known legacy default keys with generated keys. To rotate both keys deliberately, open **Config → Security → Rotate signing keys**. Rotation takes effect immediately and ends existing account sessions and playback authorization.
 
-1.  Go to the **Config** page (`/my/config`).
-2.  Find **JwtSecretKey**. Generate a long, random string and paste it here.
-3.  Find **JwtMediaSecretKey**. Generate another long, random string and paste it here.
-4.  **Save** the configuration.
-5.  **Restart** the application containers for the changes to take effect.
+Logging out revokes the current session on the server, including tokens refreshed from that session. Password or role changes revoke all sessions for that account.
 
-## 3. Disable Debug/Dev Modes
+CAPTCHA private keys are write-only. Leaving a private key field blank when saving settings preserves its existing value.
 
-Ensure that development features are disabled in production.
+## Public video links
 
-1.  **Trust Local Traffic**: Set to `true` if you are using a reverse proxy (Caddy, Nginx, Cloudflare). This allows VideoCMS to trust the `X-Forwarded-For` headers and see the user's real IP instead of the proxy's internal IP.
+Anyone who has the unlisted video URL can open its player page, subject to player CAPTCHA settings. Treat the URL as shareable access to that video. An individual video link works independently of any [folder share](../guide/upload-video.md#share-a-folder) that contains it.
 
-## 4. Firewall & Docker Caveats
+## Trusted reverse proxies
+
+Set `TrustedProxies` to the CIDR ranges of the proxies that connect to VideoCMS. For a single IPv4 address, use a `/32` range. Enable `TrustLocalTraffic` only when you intend to trust forwarded headers from loopback, link-local, and private peers. Restart after changing network trust settings. See [Production Deployment](./production.md) for reverse proxy examples.
+
+## Firewall & Docker
 
 By default, **Docker bypasses UFW** by manipulating `iptables` directly. If you expose a port in your `docker-compose.yaml` (e.g., `ports: - "3000:3000"`), it will be accessible from the internet even if UFW is active.
 
@@ -60,16 +60,16 @@ ufw allow https
 ufw enable
 ```
 
-## 5. Rate Limiting
+## Rate limiting
 
 Enable rate limiting to protect your API from abuse.
 
 1.  Set **RatelimitEnabled** to `true`.
 2.  Review the `RatelimitRate...` and `RatelimitBurst...` settings. The defaults are generally safe, but you may want to tune them based on your expected traffic.
 
-## 5. Captcha
+## CAPTCHA
 
-To prevent bot spam on logins and uploads, configure a Captcha service.
+Configure CAPTCHA for login and player access, and for folder shares that require it.
 
 1.  Register for **reCAPTCHA**, **hCaptcha**, or **Turnstile**.
 2.  Enter your **Site Key** (Public Key) and **Secret Key** (Private Key) in the VideoCMS config.

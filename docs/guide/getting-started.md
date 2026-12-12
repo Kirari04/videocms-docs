@@ -77,7 +77,7 @@ On the first startup, a default user with the username `admin` and the password 
 
 4.  **Important:** Replace the Value of `BaseUrl` with `http://localhost:3000`.
 
-5.  Make sure to save the changes using the **save button** at the bottom of the page.
+5.  Save the configuration. Change the initial admin password using [User Management](./user-management.md) before exposing the instance publicly.
 
 6.  Restart the container to apply the configuration changes:
 
@@ -91,5 +91,5 @@ On the first startup, a default user with the username `admin` and the password 
 -   **Upload a Video:** Go to `http://localhost:3000/my/videos` to upload your first video.
 -   **Watch Background Work:** Open **Jobs** for your own upload and encoding progress. Administrators can inspect all queues and maintenance work under **Administration → Background jobs**.
 -   **Add Storage:** Keep the built-in local pool or follow [Storage Pools](../operations/storage.md) to add S3-compatible or SFTP capacity, migrations, and optional read caches.
--   **Secure your Instance:** Read the [Security Cookbook](../operations/security.md) to change default passwords and keys.
+-   **Secure your Instance:** Read the [Security Cookbook](../operations/security.md) to configure administrator access and proxy trust.
 -   **Deploy to Production:** Ready to go live? See [Production Deployment](../operations/production.md).

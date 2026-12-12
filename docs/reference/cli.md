@@ -6,63 +6,29 @@ description: Command Line Interface for VideoCMS
 
 # CLI Reference
 
-VideoCMS includes a Command Line Interface (CLI) to manage the application and perform administrative tasks.
-
-If you are running VideoCMS with Docker, you can execute these commands inside the container:
+The Docker image contains the CLI at `/app/main.bin`. To see the available commands for the Compose service named `videocms`, run:
 
 ```sh
-docker compose exec videocms /app/videocms [command]
+docker compose exec videocms /app/main.bin help
 ```
 
+Replace `help` with the command you want to run. If you built the executable from source using the [Developer Guide](../development/guide.md), substitute the path to your binary, such as `./videocms`.
 
 ## Commands
 
-### `serve:main`
+| Command | Behavior |
+| --- | --- |
+| `serve:main` | Starts the HTTP server and background services. The Docker image runs this command at startup. |
+| `config` | Loads the startup environment and database settings, then prints the effective configuration as JSON. The output contains secrets, including signing keys. |
+| `create:user` | Prompts for a username, a hidden password, and whether the user is an admin. Use `yes` for an administrator or `no` for a regular user. Run it in an interactive terminal. |
+| `delete:user` | Prompts for the exact username and deletes the account record. Use the dashboard's password reset action to keep the existing account and its ownership. |
+| `help`, `--help` | Show available commands. For command help, place `--help` after the command. |
+| `version`, `--version` | Show the version embedded in the binary. |
 
-Starts the main server, including the API, Web server, and background services (Encoding, Cleanup, Deletion, System Stats).
-
-**Usage:**
-
-```sh
-videocms serve:main
-```
-
-### `config`
-
-Prints the current configuration of the application. Useful for verifying environment variable settings.
-
-**Usage:**
+To create a user interactively:
 
 ```sh
-videocms config
+docker compose exec videocms /app/main.bin create:user
 ```
 
-### `create:user`
-
-Creates a new administrative user. You will likely need to provide arguments or follow interactive prompts (depending on implementation details not fully visible in the summary).
-
-**Usage:**
-
-```sh
-videocms create:user
-```
-
-### `delete:user`
-
-Deletes an existing user.
-
-**Usage:**
-
-```sh
-videocms delete:user
-```
-
-### `help`
-
-Displays help information about available commands.
-
-**Usage:**
-
-```sh
-videocms help
-```
+See [User Management](../guide/user-management.md) for dashboard account creation and password resets.
