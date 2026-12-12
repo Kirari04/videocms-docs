@@ -4,7 +4,7 @@ services:
     image: kirari04/videocms:beta
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       # Generate with: openssl rand -base64 32
       StorageEncryptionKey: "${StorageEncryptionKey:-}"

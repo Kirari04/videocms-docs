@@ -49,7 +49,7 @@ VideoCMS is designed to be lightweight, but video encoding is resource-intensive
         image: kirari04/videocms:beta
         restart: unless-stopped
         ports:
-          - "3000:3000"
+          - "127.0.0.1:3000:3000"
         volumes:
           - ./videos:/app/videos
           - ./database:/app/database
@@ -66,12 +66,13 @@ VideoCMS is designed to be lightweight, but video encoding is resource-intensive
 
 ## Initial Configuration
 
-On the first startup, a default user with the username `admin` and the password `12345678` is created.
+1.  Create the first account from the host terminal. Choose a unique password and answer `yes` when asked for administrator access.
 
-1.  Open your browser and navigate to `http://localhost:3000/login`.
-2.  Login with the default credentials:
-    -   Username: `admin`
-    -   Password: `12345678`
+    ```sh
+    docker compose exec videocms ./main.bin create:user
+    ```
+
+2.  Sign in with that account at `http://localhost:3000/login`.
 
 3.  Navigate to the Config Page at `http://localhost:3000/my/config`.
 

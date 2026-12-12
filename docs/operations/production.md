@@ -150,8 +150,8 @@ To ensure VideoCMS correctly identifies the visitor's IP address (important for 
 - Set `TrustLocalTraffic` to `true`.
 - Without this, all users will appear to have the internal IP of your Caddy/Nginx container.
 
-### 3. Change Admin Password
-The default admin credentials (`admin` / `12345678`) are public knowledge. Change them immediately upon your first login.
+### 3. Create an administrator
+Run `docker compose exec videocms ./main.bin create:user` and choose administrator access. Change any legacy default password before exposing the server.
 
 ---
 

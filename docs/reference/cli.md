@@ -11,7 +11,7 @@ VideoCMS includes a Command Line Interface (CLI) to manage the application and p
 If you are running VideoCMS with Docker, you can execute these commands inside the container:
 
 ```sh
-docker compose exec videocms /app/videocms [command]
+docker compose exec videocms ./main.bin [command]
 ```
 
 
@@ -29,7 +29,7 @@ videocms serve:main
 
 ### `config`
 
-Prints the current configuration of the application. Useful for verifying environment variable settings.
+Prints the current configuration with secrets omitted.
 
 **Usage:**
 
@@ -39,7 +39,7 @@ videocms config
 
 ### `create:user`
 
-Creates a new administrative user. You will likely need to provide arguments or follow interactive prompts (depending on implementation details not fully visible in the summary).
+Prompts for a username, password and administrator access. Enter yes to create the first administrator. Passwords must contain at least eight characters and fit within 72 bytes.
 
 **Usage:**
 

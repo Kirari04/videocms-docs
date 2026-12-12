@@ -25,7 +25,7 @@ If you cannot access the web interface (e.g., you locked yourself out), you can 
 
 1.  Access the container:
     ```bash
-    docker compose exec api /app/videocms create:user
+    docker compose exec videocms ./main.bin create:user
     ```
 2.  Follow the interactive prompts:
     -   **Enter Username:** Type the desired username.
@@ -42,20 +42,6 @@ If you cannot access the web interface (e.g., you locked yourself out), you can 
 4.  Enter a new password in the password field.
 5.  Click **Save**.
 
-### Method 2: Via CLI
+### Recovering administrator access
 
-Currently, there is no direct "reset password" command in the CLI. To reset a password via CLI, you must delete the user and recreate them.
-
-> **Warning:** Deleting a user will NOT delete their uploaded videos, but the link between the user and their files might be lost or require manual database adjustment. Use this method only for emergency admin access recovery.
-
-1.  **Delete the User:**
-    ```bash
-    docker compose exec api /app/videocms delete:user
-    ```
-    Enter the username when prompted.
-
-2.  **Recreate the User:**
-    ```bash
-    docker compose exec api /app/videocms create:user
-    ```
-    Enter the same username and the new password.
+If you lose access to the only administrator account, use the CLI instructions above to create a second administrator with a different username. Sign in with that account and reset the original password through the admin panel. Keep the original account so its files and links remain associated with it.

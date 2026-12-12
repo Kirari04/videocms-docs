@@ -72,12 +72,7 @@ docker compose logs -f videocms
 ## Permission Issues
 
 ### "mkdir: cannot create directory ... Permission denied"
-*   **Cause:** The Docker container does not have ownership of the mapped volumes.
-*   **Solution:**
-    Run the following command to fix ownership (assuming standard docker user):
-    ```bash
-    chown -R 1000:1000 ./videos ./database
-    ```
+Check whether the mount is read-only and whether an explicit container user has access to the configured path. VideoCMS preserves existing ownership and permissions during startup.
 
 ## Performance
 

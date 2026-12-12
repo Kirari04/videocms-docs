@@ -9,14 +9,15 @@ description: Securing your VideoCMS instance
 
 After installing VideoCMS, it is critical to secure your instance before opening it to the public.
 
-## 1. Change Default Credentials
+## 1. Create your administrator account
 
-The default admin account is created with known credentials.
+Run `docker compose exec videocms ./main.bin create:user` and choose administrator access. Existing installations retain their accounts. Change any password carried over from a previous default installation before exposing the service.
 
-1.  Log in as the default admin (`admin` / `12345678`).
-2.  Go to **Users** (or Account Settings).
-3.  Change the password for the `admin` user immediately.
-4.  Alternatively, create a new admin user with a secure password and delete the default `admin` user.
+VideoCMS leaves existing directory ownership and permissions intact. Fresh Docker-managed volumes run under the built-in service account. The launcher retains the previous runtime user for older root-owned mounts and respects an explicit container user. Keep backups private. Old SQLite backups may contain usable API keys. Rotate keys if those files were exposed.
+
+The web panel uses same-origin API requests. Changing CORS, proxy trust, rate limits or body limits takes effect on restart. The server remembers an enabled private PGS endpoint during migration. Changing its URL clears that exception. For new private endpoints outside the bundled service, set `PGSTrustedAddress` to the host and port in the server environment.
+
+Folder browsing uses share-specific URLs. Public video links already distributed before an upgrade remain public. Replace previously disclosed links if they should no longer be accessible. The option to return a permanent public link to a guest uploader remains separate.
 
 ## 2. Signing Keys and Sessions
 
