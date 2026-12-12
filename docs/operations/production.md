@@ -96,8 +96,8 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # Direct Single-File Uploads (matches MaxUploadFilesize)
-    location /api/file/upload {
+    # Proxy limit for both simple upload endpoints.
+    location ~ ^/api/(file/upload|v2/uploads/simple)$ {
         client_max_body_size 5G;
         proxy_pass http://localhost:3000;
         proxy_set_header Host $host;
@@ -115,7 +115,7 @@ VideoCMS handles player media authorization in Go using an HttpOnly cookie, so N
 
 VideoCMS implements tus uploads inside the Go API. Reverse proxies do not need custom upload routing, but they must pass the tus methods `POST`, `HEAD`, `PATCH`, `DELETE`, and `OPTIONS` to `/api/uploads`.
 
-Set the proxy body limit for `/api/uploads` to at least `MaxUploadChunkSize`, not the full maximum file size. If uploads repeatedly fail with `ERR_UNEXPECTED_EOF`, the most common causes are a proxy closing the PATCH body early, browser/network interruption, or a chunk size larger than the proxy allows.
+Set the proxy body limit for `/api/uploads` to at least `MaxUploadChunkSize`. For `/api/v2/uploads/simple`, both the proxy and `MaxPostSize` limit the full multipart request. `MaxUploadFilesize` limits the file itself. If uploads repeatedly fail with `ERR_UNEXPECTED_EOF`, the most common causes are a proxy closing the PATCH body early, browser/network interruption, or a chunk size larger than the proxy allows.
 
 The dashboard uploader chooses chunk concurrency automatically per active upload. This adaptive mode changes how many PATCH requests are active at once, but each PATCH body is still bounded by `MaxUploadChunkSize`.
 
@@ -138,20 +138,15 @@ Direct media file URLs are not standalone access links. Open or embed `/v/:UUID`
 
 Deploying the containers is only the first step. You **must** perform these actions immediately after your first login to ensure your server is not compromised.
 
-### 1. Change Secret Keys
-By default, the application might use insecure or placeholder keys for signing session tokens.
-- Navigate to **Settings** (`/my/config`).
-- Change `JwtSecretKey` and `JwtMediaSecretKey` to long, random strings.
-- **Restart the containers** after saving.
+### Change the initial admin password
 
-### 2. Trust Reverse Proxy (IP Identification)
-To ensure VideoCMS correctly identifies the visitor's IP address (important for logs and rate-limiting), you must enable **TrustLocalTraffic** in the settings.
-- Navigate to **Settings** (`/my/config`).
-- Set `TrustLocalTraffic` to `true`.
-- Without this, all users will appear to have the internal IP of your Caddy/Nginx container.
+Change the initial administrator password immediately after signing in. Use [User Management](../guide/user-management.md) to reset it while retaining ownership.
 
-### 3. Change Admin Password
-The default admin credentials (`admin` / `12345678`) are public knowledge. Change them immediately upon your first login.
+### Configure proxy trust
+
+Specify the networks of your reverse proxies in `TrustedProxies` using CIDR notation. Forward the original `Host` and `X-Forwarded-Proto` headers so VideoCMS can determine the public origin and issue secure session and playback cookies. See [Trusted reverse proxies](./security.md#trusted-reverse-proxies).
+
+VideoCMS generates its signing keys. Use **Config → Security → Rotate signing keys** when you need to replace both keys and end active sessions.
 
 ---
 

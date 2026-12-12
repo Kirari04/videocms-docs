@@ -13,7 +13,7 @@ This guide is for developers who want to contribute to VideoCMS or run it from s
 
 Ensure you have the following installed:
 
-*   **Go** (v1.25 or higher)
+*   **Go** (1.27.5 or later for v0.1.15; see the checkout's `go.mod`)
 *   **Bun** (v1.2 or higher)
 *   **FFmpeg** (v4+, must be in your system `PATH`)
 *   **GCC** (Required for CGO/SQLite)
@@ -91,7 +91,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Its development proxy targets `http://127.0.0.1:3001` by default. Set `NUXT_DEV_BACKEND_URL` to point it at another backend.
+Its development proxy targets `http://127.0.0.1:3001` by default. Set `NUXT_DEV_BACKEND_URL` to point it at another backend. If the backend sets a non-default `FolderVideoQualitysPub`, set `NUXT_DEV_MEDIA_PATH` to match.
 
 ## Testing
 
@@ -112,7 +112,7 @@ To build the static binary and frontend assets:
 ### Backend
 ```bash
 # Build the binary
-go build -o videocms main.go
+go build -o videocms .
 ```
 
 ### Frontend

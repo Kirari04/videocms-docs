@@ -15,11 +15,13 @@ const loadingCommits = ref(true)
 
 onMounted(async () => {
   try {
-    const vRes = await fetch('https://raw.githubusercontent.com/Kirari04/videocms/refs/heads/master/VERSION.txt')
-    const text = await vRes.text()
-    remoteVersion.value = text.trim()
-  } catch (e) {
-    remoteVersion.value = 'v0.0.9'
+    const res = await fetch('https://api.github.com/repos/Kirari04/videocms/releases/latest')
+    if (!res.ok) throw new Error(`GitHub returned ${res.status}`)
+    const release = await res.json()
+    if (!release.tag_name) throw new Error('Release tag missing')
+    remoteVersion.value = release.tag_name
+  } catch {
+    remoteVersion.value = 'Unavailable'
   }
 
   try {
@@ -65,16 +67,20 @@ function formatDate(dateString) {
 
 VideoCMS is currently in its **Beta** phase.
 
-*   **Current Version:** <span style="background-color: var(--vp-c-brand-1); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.9em; font-weight: bold; font-family: var(--vp-font-family-mono);">{{ remoteVersion }}</span>
+*   **Current Version:** <span style="background-color: var(--vp-c-brand-1); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.9em; font-weight: bold; font-family: var(--vp-font-family-mono);">{{ remoteVersion }}</span> · [Latest GitHub release](https://github.com/Kirari04/videocms/releases/latest)
 *   **Docker Tag:** `kirari04/videocms:beta`
 *   **Stability:** Active development. Features are added rapidly.
 *   **API & UI:** Subject to change, but we track major milestones with semantic versioning.
 
 ## Recent Updates
 
-### Unreleased
+### v0.1.13–v0.1.15
 
-No user-facing changes are currently documented after v0.1.12.
+- Added public folder shares for viewing, downloads, and guest uploads, with per-share permissions, CAPTCHA, passwords, expiry, and upload limits.
+- Hardened session revocation and settings handling. The server generates signing keys and forwards player webhooks to saved targets.
+- Updated mobile library actions, upload speed reporting, and dependency versions.
+
+See the published release notes for [v0.1.13](https://github.com/Kirari04/videocms/releases/tag/v0.1.13), [v0.1.14](https://github.com/Kirari04/videocms/releases/tag/v0.1.14), and [v0.1.15](https://github.com/Kirari04/videocms/releases/tag/v0.1.15).
 
 ### v0.1.12 — 2026-09-03
 
@@ -88,7 +94,7 @@ No user-facing changes are currently documented after v0.1.12.
 - Stopped persisting packaged frontend assets in `/app/public`, preventing stale frontend files from surviving image upgrades.
 - Updated Go, frontend, and AWS SDK dependencies.
 
-The database and local-media upgrade is automatic. Configure `StorageEncryptionKey` only when using remote mounts, preserve that key in backups, and ensure `StorageScratchDir` has enough temporary capacity for remote processing. See the [Upgrade Guide](/operations/upgrade) for the release checklist.
+The database and local-media upgrade is automatic. Configure `StorageEncryptionKey` only when using remote mounts, preserve that key in backups, and ensure `StorageScratchDir` has enough temporary capacity for remote processing. See the [archived v0.1.12 upgrade checklist](../operations/upgrade.md#upgrading-from-v0-1-11-to-v0-1-12).
 
 ### v0.1.11 — 2026-07-30
 

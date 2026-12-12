@@ -21,8 +21,8 @@ The database contains all application metadata, including user accounts, video r
 ### 2. Media Assets (`./videos` and remote mounts)
 This directory houses local binary data related to your videos. If you configured additional storage mounts, their S3 buckets or SFTP folders are equally part of the media backup set.
 
-*   **Processed Content (`qualitys/`):** All transcoded HLS segments, thumbnails, and subtitle files are stored here, organized by video UUID. **This is the most critical media directory to backup**, as it contains the files served to your users.
-*   **Temporary Data (`uploads/`):** This directory is used as a temporary staging area for chunked uploads and file assembly. Once a video is fully processed, its source files are removed. **Backing up the `uploads/` directory is not required.**
+*   **Local media (`qualitys/`):** Back up the entire local mount, including imported sources and generated HLS, audio, subtitles, and thumbnails. Use the actual `FolderVideoQualitysPriv` path if customized.
+*   **Upload staging (`uploads/`):** Include this directory if you intend to recover in-progress uploads, queued imports with staged files, or ready prepared downloads. Completed media and its imported sources are kept on their assigned storage mounts.
 *   **Remote Mounts:** Back up or replicate each configured S3 bucket or SFTP folder according to your storage provider's procedures. VideoCMS places each file on one mount and does not provide replication itself.
 
 ### 3. Configuration & Infrastructure
@@ -34,6 +34,12 @@ The following files define your environment and should be included in your backu
 If remote mounts are configured, the `StorageEncryptionKey` value is critical backup material. Restoring the database with the same key makes its encrypted mount credentials usable immediately. If the key is lost or changed, the media is not deleted, but the saved credentials cannot be decrypted; set a new key and re-enter the credentials for each affected mount before reconnecting it.
 
 ---
+
+## Restore an installation
+
+1. Stop VideoCMS and restore the database directory, deployment configuration, and local media from the same backup.
+2. Restore any remote media to its configured bucket, object prefix, or SFTP path. Supply the original `StorageEncryptionKey` before restarting if the database contains encrypted remote credentials.
+3. Start one VideoCMS instance. Check **Administration → Storage** for mount health, then play an existing video and check **Background jobs** for recovery errors.
 
 ## Recommended Backup Tools
 

@@ -33,16 +33,24 @@ Once files are added to the queue, they will appear in the **Upload List** on th
     -   **Clear Done**: Removes all successfully uploaded items from the list to declutter your view.
     -   **Retry Errors**: Quickly restarts any uploads that failed due to network interruptions.
 
+## Share a folder
+
+In **Videos**, open a folder's **Share folder** action and select **Create share link**. Choose whether visitors can view and download, upload only, or do both. The share covers the folder and its subfolders, and visitors can open the link without a VideoCMS account.
+
+You can require a password, add CAPTCHA when a provider is configured, and set an expiration. Upload-enabled shares can limit each video and the total size of the folder tree, including pending uploads. Guest uploads count toward the folder owner's storage allowance.
+
+Allow public upload links only when visitors should be able to open their uploaded videos independently of the share. To revoke access through a share, delete that share from **Share folder**. Existing individual public video links continue to work.
+
 ## Automated Uploads (API)
 
-For developers and third-party integrations, VideoCMS offers a simplified direct upload endpoint that works perfectly with **API Keys**. Unlike the dashboard's chunked uploader, this allows you to send a file in a single multipart request.
+Integrations can use an API key to send a single multipart request to `POST /api/v2/uploads/simple`. VideoCMS queues the import and returns `202 Accepted` with a job URL in the `Location` header. Keep using `POST /api/file/upload` if an existing integration depends on its synchronous response.
 
 ### Basic Integration Example
 
 To upload a video using `curl` and an API Key:
 
 ```bash
-curl -X POST https://video.example.com/api/file/upload \
+curl -i -X POST https://video.example.com/api/v2/uploads/simple \
   -H "Authorization: Bearer ak_your_api_key" \
   -F "file=@/path/to/your/video.mp4" \
   -F "Name=My Awesome Video" \
@@ -50,7 +58,7 @@ curl -X POST https://video.example.com/api/file/upload \
 ```
 
 ### Key Considerations
-- **Body Limits**: Ensure your reverse proxy (Nginx/Caddy) is configured to handle the file size (see [Production Deployment](../operations/production.md)).
+- **Body Limits**: Check `MaxPostSize`, `MaxUploadFilesize`, and the reverse-proxy body limit. `MaxPostSize` applies to the whole v2 multipart request. See [Production Deployment](../operations/production.md).
 - **Reliability**: For extremely large files (several GBs) or unstable connections, the dashboard's tus resumable uploader is recommended because interrupted uploads can resume.
 - **API Keys**: Manage your keys in **Settings > API Management**.
 
