@@ -16,7 +16,7 @@ VideoCMS uses one service for the API and frontend on port `3000`, with durable 
 
 Everything you need to get your instance up and running.
 
-- **[Getting Started](./getting-started.md)**
+- **[Getting Started](/guide/getting-started)**
   Install VideoCMS in under 5 minutes using Docker Compose.
 - **[Upgrade Guide](../operations/upgrade.md)**
   How to keep your instance up to date with the latest Beta releases.
@@ -27,15 +27,15 @@ Everything you need to get your instance up and running.
 
 Learn how to manage your content and users effectively.
 
-- **[Upload & Video Management](./upload-video.md)**
+- **[Upload & Video Management](/guide/upload-video)**
   Visual guide to uploading, folders, and content management.
-- **[Encoding & Transcoding](./encoding.md)**
+- **[Encoding & Transcoding](/guide/encoding)**
   Configure resolutions, bitrates, and hardware acceleration settings.
-- **[User Management](./user-management.md)**
+- **[User Management](/guide/user-management)**
   Manage roles, permissions, and registration settings.
-- **[Customization](./customization.md)**
+- **[Customization](/guide/customization)**
   Publish supporting Markdown or HTML pages directly from the dashboard.
-- **[Subtitles (PGS Support)](./subtitles.md)**
+- **[Subtitles (PGS Support)](/guide/subtitles)**
   Enabling high-quality image-based subtitle rendering.
 
 ## 🛡️ Operations & Security
